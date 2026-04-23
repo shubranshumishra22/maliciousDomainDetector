@@ -1,0 +1,48 @@
+{
+  "project": {
+    "name": "Malicious Domain Detection System",
+    "version": "1.0.0",
+    "description": "AI-Based Approach for Real-Time Malicious Domain Detection",
+    "type": "academic-research"
+  },
+  
+  "model": {
+    "type": "neural_network",
+    "architecture": "Multi-Layer Perceptron (MLP)",
+    "hidden_layers": [128, 64, 32],
+    "activation": "relu",
+    "optimizer": "adam",
+    "features": 80,
+    "input_type": "lexical_structural"
+  },
+  
+  "thresholds": {
+    "confidence": 0.65,
+    "completeness": 0.75,
+    "blocking": 0.70
+  },
+  
+  "features": {
+    "categories": [
+      "lexical",
+      "structural",
+      "entropy",
+      "token_based",
+      "character_composition",
+      "ratio_based"
+    ],
+    "total": 80,
+    "fallback_strategy": "training_statistics"
+  },
+  
+  "api": {
+    "endpoints": [
+      "POST /predict",
+      "POST /batch_predict",
+      "GET /health",
+      "GET /stats"
+    ],
+    "response_format": "json",
+    "cors_enabled": true
+  }
+}

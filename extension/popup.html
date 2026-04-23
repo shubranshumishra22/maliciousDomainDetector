@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShieldGuard — Domain Security</title>
+  <link rel="stylesheet" href="styles/popup.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-wrapper">
+
+    <!-- ═══ Header ═══ -->
+    <header class="app-header">
+      <div class="header-badge">
+        <svg class="shield-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L4 6v6c0 4.55 3.16 8.74 8 10 4.84-1.26 8-5.45 8-10V6l-8-4z"
+                stroke="rgba(255,255,255,.8)" stroke-width="1.5" fill="none"/>
+          <path d="M9 12l2 2 4-4"
+                stroke="rgba(255,255,255,.8)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="header-text">
+        <h1 class="app-title">ShieldGuard</h1>
+        <p class="app-subtitle">Domain Security</p>
+      </div>
+      <div class="header-status" id="api-status">
+        <span class="status-indicator"></span>
+      </div>
+    </header>
+
+    <!-- ═══ Main ═══ -->
+    <main class="main-content">
+
+      <!-- ── Site Status ── -->
+      <section class="status-panel">
+        <div class="panel-header">
+          <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <h2 class="panel-title">Site Status</h2>
+        </div>
+
+        <!-- Loading -->
+        <div id="current-url-status" class="site-status loading">
+          <div class="loading-animation">
+            <div class="pulse-ring"></div>
+            <div class="pulse-ring delay-1"></div>
+            <div class="pulse-ring delay-2"></div>
+          </div>
+          <p class="loading-text">Analyzing domain…</p>
+        </div>
+
+        <!-- Result card (shown by JS) -->
+        <div id="status-card" class="status-display" style="display:none;">
+          <div class="status-indicator-bar" id="status-bar"></div>
+          <div class="status-main">
+            <div class="status-badge" id="status-badge">
+              <span class="badge-icon" id="status-icon"></span>
+              <span class="badge-text" id="status-text">Checking</span>
+            </div>
+            <p class="status-domain" id="domain-value">—</p>
+          </div>
+          <div class="status-metrics">
+            <div class="metric">
+              <span class="metric-label">Classification</span>
+              <span class="metric-value" id="classification-value">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Confidence</span>
+              <span class="metric-value confidence" id="confidence-value">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Data Quality</span>
+              <span class="metric-value" id="completeness-value">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Response</span>
+              <span class="metric-value" id="latency-value">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── AI Analysis ── -->
+      <section class="ai-panel" id="ai-panel">
+        <div class="panel-header">
+          <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"/>
+            <path d="M10 21h4"/>
+          </svg>
+          <h2 class="panel-title">AI Analysis</h2>
+        </div>
+        <div id="ai-loading" class="ai-loading" style="display:none;">
+          <p class="loading-text">Running threat analysis…</p>
+        </div>
+        <div id="ai-result" class="ai-result-card" style="display:none;">
+          <div class="ai-meta">
+            <span class="ai-badge" id="ai-status-badge">—</span>
+            <span class="ai-conf" id="ai-confidence">—</span>
+            <span class="ai-model-tag" id="ai-model-tag">—</span>
+          </div>
+          <p class="ai-reason" id="ai-reason">—</p>
+          <ul class="ai-indicators" id="ai-indicators"></ul>
+        </div>
+        <div id="ai-error" class="ai-error" style="display:none;">
+          <span>Threat analysis service unavailable</span>
+        </div>
+      </section>
+
+      <!-- ── On-chain Record ── -->
+      <section class="chain-panel" id="chain-panel">
+        <div class="panel-header">
+          <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <h2 class="panel-title">On-chain Record</h2>
+        </div>
+        <div id="chain-loading" class="ai-loading" style="display:none;">
+          <p class="loading-text">Querying blockchain…</p>
+        </div>
+        <div id="chain-result" class="chain-result-card" style="display:none;">
+          <div class="chain-field"><span class="chain-label">Status</span><span class="chain-value" id="chain-exists">—</span></div>
+          <div class="chain-field"><span class="chain-label">Owner</span><span class="chain-value chain-mono" id="chain-owner">—</span></div>
+          <div class="chain-field"><span class="chain-label">IP Address</span><span class="chain-value" id="chain-ip">—</span></div>
+          <div class="chain-field"><span class="chain-label">TTL</span><span class="chain-value" id="chain-ttl">—</span></div>
+          <div class="chain-field"><span class="chain-label">Registered</span><span class="chain-value" id="chain-registered">—</span></div>
+        </div>
+        <div id="chain-error" class="ai-error" style="display:none;">
+          <span>Blockchain service unavailable</span>
+        </div>
+      </section>
+
+      <!-- ── Blockchain Manager ── -->
+      <section class="chain-manage-panel" id="chain-manage-panel">
+        <div class="panel-header">
+          <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+          <h2 class="panel-title">Blockchain Manager</h2>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bc-tabs">
+          <button class="bc-tab active" data-tab="bc-search">Search</button>
+          <button class="bc-tab" data-tab="bc-register">Register</button>
+          <button class="bc-tab" data-tab="bc-update">Update</button>
+          <button class="bc-tab" data-tab="bc-delete">Revoke</button>
+        </div>
+
+        <!-- Search -->
+        <div class="bc-tab-content active" id="bc-search">
+          <div class="bc-form-group">
+            <label class="bc-label">Domain Name</label>
+            <input type="text" class="bc-input" id="bc-search-domain" placeholder="example.eth">
+          </div>
+          <button class="bc-action-btn bc-btn-search" id="bc-search-btn">Search On-chain</button>
+          <div id="bc-search-result" class="bc-result" style="display:none;"></div>
+        </div>
+
+        <!-- Register -->
+        <div class="bc-tab-content" id="bc-register">
+          <div class="bc-form-group">
+            <label class="bc-label">Domain Name</label>
+            <input type="text" class="bc-input" id="bc-reg-domain" placeholder="mydomain.eth">
+          </div>
+          <div class="bc-form-group">
+            <label class="bc-label">IP Address</label>
+            <input type="text" class="bc-input" id="bc-reg-ip" placeholder="93.184.216.34">
+          </div>
+          <div class="bc-form-group">
+            <label class="bc-label">TTL (seconds)</label>
+            <input type="number" class="bc-input" id="bc-reg-ttl" placeholder="3600" value="3600">
+          </div>
+          <button class="bc-action-btn bc-btn-register" id="bc-register-btn">Register Domain</button>
+          <div id="bc-register-result" class="bc-result" style="display:none;"></div>
+        </div>
+
+        <!-- Update -->
+        <div class="bc-tab-content" id="bc-update">
+          <div class="bc-form-group">
+            <label class="bc-label">Domain Name</label>
+            <input type="text" class="bc-input" id="bc-upd-domain" placeholder="example.eth">
+          </div>
+          <div class="bc-form-group">
+            <label class="bc-label">New IP Address</label>
+            <input type="text" class="bc-input" id="bc-upd-ip" placeholder="10.0.0.1">
+          </div>
+          <div class="bc-form-group">
+            <label class="bc-label">New TTL (seconds)</label>
+            <input type="number" class="bc-input" id="bc-upd-ttl" placeholder="3600" value="3600">
+          </div>
+          <button class="bc-action-btn bc-btn-update" id="bc-update-btn">Update Record</button>
+          <div id="bc-update-result" class="bc-result" style="display:none;"></div>
+        </div>
+
+        <!-- Revoke -->
+        <div class="bc-tab-content" id="bc-delete">
+          <div class="bc-form-group">
+            <label class="bc-label">Domain Name</label>
+            <input type="text" class="bc-input" id="bc-del-domain" placeholder="example.eth">
+          </div>
+          <p class="bc-warning">This action permanently removes the domain record from the blockchain and cannot be reversed.</p>
+          <button class="bc-action-btn bc-btn-delete" id="bc-delete-btn">Revoke Domain</button>
+          <div id="bc-delete-result" class="bc-result" style="display:none;"></div>
+        </div>
+      </section>
+
+      <!-- ── Community Reports ── -->
+      <section class="reports-panel">
+        <div class="panel-header">
+          <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <h2 class="panel-title">Community Reports</h2>
+        </div>
+
+        <div id="reports-info" class="reports-display">
+          <div class="reports-visual">
+            <svg class="warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <div class="reports-content">
+            <div class="reports-number" id="report-count">0</div>
+            <p class="reports-text"><span class="report-label">users reported this as dangerous</span></p>
+          </div>
+        </div>
+
+        <button id="report-btn" class="action-button report-action">
+          <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+            <line x1="4" y1="22" x2="4" y2="15"/>
+          </svg>
+          <span>Report this site</span>
+        </button>
+
+        <div id="report-form" class="report-form-panel hidden">
+          <textarea
+            id="report-comment"
+            class="report-textarea"
+            placeholder="Describe what happened or why you believe this site is dangerous (optional)"
+            rows="3"
+          ></textarea>
+          <div class="form-actions">
+            <button id="submit-report" class="action-button primary-action">Submit Report</button>
+            <button id="cancel-report" class="action-button ghost-action">Cancel</button>
+          </div>
+        </div>
+
+        <div id="report-success" class="success-banner hidden">
+          <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          <span>Report submitted — thank you for helping protect the community.</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ═══ Footer ═══ -->
+    <footer class="action-bar">
+      <button class="tool-button" id="check-now-btn" title="Recheck current page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        <span>Recheck</span>
+      </button>
+
+      <button class="tool-button" id="clear-cache-btn" title="Clear cached data">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+        <span>Clear</span>
+      </button>
+
+      <button class="tool-button" id="settings-link" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Settings</span>
+      </button>
+
+      <button class="tool-button" id="about-link" title="About ShieldGuard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>About</span>
+      </button>
+    </footer>
+
+    <!-- Credits -->
+    <div class="credits-bar">Built by Shubranshu, Anjali and Harsh</div>
+
+  </div>
+
+  <!-- Hidden stat targets (written by loadStatistics, no visible UI) -->
+  <div style="display:none" aria-hidden="true">
+    <span id="stat-safe">0</span>
+    <span id="stat-suspicious">0</span>
+    <span id="stat-blocked">0</span>
+    <span id="stat-total">0</span>
+  </div>
+
+  <script src="scripts/popup.js"></script>
+</body>
+</html>
